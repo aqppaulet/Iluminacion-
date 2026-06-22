@@ -14,6 +14,7 @@ add_executable(escena
     src/Camara.cpp
     src/Casa.cpp
     src/Escena.cpp
+    src/Materiales.cpp
     src/Terreno.cpp
 )
 

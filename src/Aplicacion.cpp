@@ -31,7 +31,6 @@ namespace {
 
     void configurarVentana() {
         glEnable(GL_DEPTH_TEST);
-        glDisable(GL_LIGHTING);
         glClearColor(0.55f, 0.78f, 0.95f, 1.0f);
     }
 }

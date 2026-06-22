@@ -4,9 +4,9 @@ Proyecto minimo en C++/OpenGL con:
 
 - Terreno verde de 40x40 unidades centrado en el origen.
 - Casa con cuatro paredes rojas.
-- Techo con dos triangulos rojos y dos superficies inclinadas plomas.
+- Techo con dos triangulos y dos superficies inclinadas.
 - Arbol con tronco cilindrico marron y copa esferica verde.
-- Escena sin iluminacion, usando colores planos.
+- Materiales definidos con componente ambiental, difusa, especular y brillo, sin activar aun el sistema de iluminacion.
 
 ## Estructura modular
 
@@ -17,6 +17,7 @@ include/
   Camara.h
   Casa.h
   Escena.h
+  Materiales.h
   OpenGL.h
   Terreno.h
 src/
@@ -26,6 +27,7 @@ src/
   Camara.cpp
   Casa.cpp
   Escena.cpp
+  Materiales.cpp
   Terreno.cpp
 ```
 
@@ -34,6 +36,7 @@ Cada modulo tiene una responsabilidad:
 - `Aplicacion`: inicializa GLUT y registra los eventos.
 - `Escena`: agrupa el terreno, la casa y el arbol.
 - `Terreno`, `Casa`, `Arbol`: dibujan cada objeto.
+- `Materiales`: aplica los materiales con `glMaterialfv`.
 - `Camara`: configura la vista y la perspectiva.
 - `OpenGL`: centraliza los includes de OpenGL/GLUT.
 
@@ -77,7 +80,7 @@ g++ src/*.cpp -Iinclude -o escena.exe -lfreeglut -lopengl32 -lglu32
 ```powershell
 git status
 git add include src CMakeLists.txt README.md .gitignore
-git commit -m "Corregir escena sin iluminacion"
+git commit -m "Aplicar materiales a la escena"
 git push
 ```
 
