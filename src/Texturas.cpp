@@ -1,82 +1,81 @@
 #include "Texturas.h"
 
+#include <cstdint>
+#include <fstream>
+#include <string>
 #include <vector>
 
 #include "OpenGL.h"
 
 namespace {
-    const int tamano = 64;
-
     GLuint texturaCesped = 0;
     GLuint texturaLadrillo = 0;
     GLuint texturaTejas = 0;
     GLuint texturaMadera = 0;
     GLuint texturaHojas = 0;
 
-    void pixelCesped(int x, int y, GLubyte* pixel) {
-        int variacion = (x * 11 + y * 17) % 45;
-        pixel[0] = static_cast<GLubyte>(20 + variacion / 4);
-        pixel[1] = static_cast<GLubyte>(95 + variacion);
-        pixel[2] = static_cast<GLubyte>(25 + variacion / 3);
+    uint16_t leer16(const std::vector<unsigned char>& datos, int pos) {
+        return static_cast<uint16_t>(datos[pos] | (datos[pos + 1] << 8));
     }
 
-    void pixelLadrillo(int x, int y, GLubyte* pixel) {
-        bool juntaHorizontal = (y % 16) < 2;
-        bool juntaVertical = (x % 32) < 2;
-        bool desfase = ((y / 16) % 2) == 1 && (x % 32) >= 16 && (x % 32) < 18;
+    uint32_t leer32(const std::vector<unsigned char>& datos, int pos) {
+        return static_cast<uint32_t>(
+            datos[pos] |
+            (datos[pos + 1] << 8) |
+            (datos[pos + 2] << 16) |
+            (datos[pos + 3] << 24)
+        );
+    }
 
-        if (juntaHorizontal || juntaVertical || desfase) {
-            pixel[0] = 190;
-            pixel[1] = 170;
-            pixel[2] = 150;
-        } else {
-            int variacion = (x * 5 + y * 3) % 30;
-            pixel[0] = static_cast<GLubyte>(140 + variacion);
-            pixel[1] = static_cast<GLubyte>(35 + variacion / 3);
-            pixel[2] = static_cast<GLubyte>(25 + variacion / 4);
+    bool cargarBMP(const std::string& ruta, int& ancho, int& alto, std::vector<unsigned char>& pixeles) {
+        std::ifstream archivo(ruta, std::ios::binary);
+        if (!archivo) {
+            return false;
         }
-    }
 
-    void pixelTejas(int x, int y, GLubyte* pixel) {
-        bool borde = (y % 16) < 2 || (x % 16) < 2;
+        std::vector<unsigned char> datos(
+            (std::istreambuf_iterator<char>(archivo)),
+            std::istreambuf_iterator<char>()
+        );
 
-        if (borde) {
-            pixel[0] = 80;
-            pixel[1] = 35;
-            pixel[2] = 25;
-        } else {
-            int variacion = (x * 7 + y * 9) % 35;
-            pixel[0] = static_cast<GLubyte>(150 + variacion);
-            pixel[1] = static_cast<GLubyte>(55 + variacion / 3);
-            pixel[2] = static_cast<GLubyte>(35 + variacion / 5);
+        if (datos.size() < 54 || datos[0] != 'B' || datos[1] != 'M') {
+            return false;
         }
-    }
 
-    void pixelMadera(int x, int y, GLubyte* pixel) {
-        bool veta = (x % 12) < 2 || ((x + y / 2) % 20) < 2;
-        int variacion = (x * 3 + y * 5) % 25;
+        const int inicioPixeles = static_cast<int>(leer32(datos, 10));
+        ancho = static_cast<int>(leer32(datos, 18));
+        alto = static_cast<int>(leer32(datos, 22));
+        const int bitsPorPixel = static_cast<int>(leer16(datos, 28));
+        const int bytesPorPixel = bitsPorPixel / 8;
 
-        pixel[0] = static_cast<GLubyte>((veta ? 80 : 120) + variacion);
-        pixel[1] = static_cast<GLubyte>((veta ? 40 : 70) + variacion / 2);
-        pixel[2] = static_cast<GLubyte>(20 + variacion / 3);
-    }
+        if (ancho <= 0 || alto <= 0 || (bitsPorPixel != 24 && bitsPorPixel != 32)) {
+            return false;
+        }
 
-    void pixelHojas(int x, int y, GLubyte* pixel) {
-        bool nervadura = ((x + y) % 18) < 3;
-        int variacion = (x * 13 + y * 7) % 40;
+        const int filaBMP = ((ancho * bytesPorPixel + 3) / 4) * 4;
+        pixeles.resize(ancho * alto * 3);
 
-        pixel[0] = static_cast<GLubyte>(15 + variacion / 4);
-        pixel[1] = static_cast<GLubyte>((nervadura ? 120 : 80) + variacion);
-        pixel[2] = static_cast<GLubyte>(25 + variacion / 2);
-    }
+        for (int y = 0; y < alto; ++y) {
+            for (int x = 0; x < ancho; ++x) {
+                const int origen = inicioPixeles + (alto - 1 - y) * filaBMP + x * bytesPorPixel;
+                const int destino = (y * ancho + x) * 3;
 
-    void crearTextura(GLuint& textura, void (*crearPixel)(int, int, GLubyte*)) {
-        std::vector<GLubyte> datos(tamano * tamano * 3);
-
-        for (int y = 0; y < tamano; ++y) {
-            for (int x = 0; x < tamano; ++x) {
-                crearPixel(x, y, &datos[(y * tamano + x) * 3]);
+                pixeles[destino] = datos[origen + 2];
+                pixeles[destino + 1] = datos[origen + 1];
+                pixeles[destino + 2] = datos[origen];
             }
+        }
+
+        return true;
+    }
+
+    void crearTexturaDesdeBMP(GLuint& textura, const char* ruta) {
+        int ancho = 0;
+        int alto = 0;
+        std::vector<unsigned char> pixeles;
+
+        if (!cargarBMP(ruta, ancho, alto, pixeles)) {
+            return;
         }
 
         glGenTextures(1, &textura);
@@ -85,7 +84,7 @@ namespace {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, tamano, tamano, 0, GL_RGB, GL_UNSIGNED_BYTE, datos.data());
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, ancho, alto, 0, GL_RGB, GL_UNSIGNED_BYTE, pixeles.data());
     }
 
     void usar(GLuint textura) {
@@ -103,11 +102,11 @@ namespace Texturas {
         glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-        crearTextura(texturaCesped, pixelCesped);
-        crearTextura(texturaLadrillo, pixelLadrillo);
-        crearTextura(texturaTejas, pixelTejas);
-        crearTextura(texturaMadera, pixelMadera);
-        crearTextura(texturaHojas, pixelHojas);
+        crearTexturaDesdeBMP(texturaCesped, "assets/textures/cesped.bmp");
+        crearTexturaDesdeBMP(texturaLadrillo, "assets/textures/ladrillo.bmp");
+        crearTexturaDesdeBMP(texturaTejas, "assets/textures/tejas.bmp");
+        crearTexturaDesdeBMP(texturaMadera, "assets/textures/madera.bmp");
+        crearTexturaDesdeBMP(texturaHojas, "assets/textures/hojas.bmp");
     }
 
     void usarCesped() {
