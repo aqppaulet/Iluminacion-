@@ -1,4 +1,4 @@
-# Escena 3D simple con OpenGL
+# Escena 3D con OpenGL
 
 Proyecto minimo en C++/OpenGL con:
 
