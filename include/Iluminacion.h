@@ -3,7 +3,7 @@
 
 namespace Iluminacion {
     void activar();
-    void configurarLuzDireccional();
+    void configurarLuzPuntual();
 }
 
 #endif

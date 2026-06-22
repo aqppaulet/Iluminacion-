@@ -6,6 +6,7 @@
 #include "Escena.h"
 #include "Iluminacion.h"
 #include "OpenGL.h"
+#include "Texturas.h"
 
 namespace {
     Escena escena;
@@ -15,7 +16,7 @@ namespace {
         glLoadIdentity();
 
         Camara::configurarVista();
-        Iluminacion::configurarLuzDireccional();
+        Iluminacion::configurarLuzPuntual();
         escena.dibujar();
 
         glutSwapBuffers();
@@ -32,8 +33,13 @@ namespace {
     }
 
     void configurarVentana() {
+        glShadeModel(GL_SMOOTH);
+        glEnable(GL_CULL_FACE);
         glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LEQUAL);
+        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
         Iluminacion::activar();
+        Texturas::inicializar();
         glClearColor(0.55f, 0.78f, 0.95f, 1.0f);
     }
 }

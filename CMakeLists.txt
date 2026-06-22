@@ -17,6 +17,7 @@ add_executable(escena
     src/Iluminacion.cpp
     src/Materiales.cpp
     src/Terreno.cpp
+    src/Texturas.cpp
 )
 
 target_include_directories(escena PRIVATE include)
