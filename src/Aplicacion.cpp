@@ -4,6 +4,7 @@
 
 #include "Camara.h"
 #include "Escena.h"
+#include "Iluminacion.h"
 #include "OpenGL.h"
 
 namespace {
@@ -14,6 +15,7 @@ namespace {
         glLoadIdentity();
 
         Camara::configurarVista();
+        Iluminacion::configurarLuzDireccional();
         escena.dibujar();
 
         glutSwapBuffers();
@@ -31,6 +33,7 @@ namespace {
 
     void configurarVentana() {
         glEnable(GL_DEPTH_TEST);
+        Iluminacion::activar();
         glClearColor(0.55f, 0.78f, 0.95f, 1.0f);
     }
 }

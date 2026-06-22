@@ -12,6 +12,7 @@ void Terreno::dibujar() const {
     Materiales::aplicarTerreno();
 
     glBegin(GL_QUADS);
+        glNormal3f(0.0f, 1.0f, 0.0f);
         glVertex3f(-mitad, 0.0f, -mitad);
         glVertex3f( mitad, 0.0f, -mitad);
         glVertex3f( mitad, 0.0f,  mitad);

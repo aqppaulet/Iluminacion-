@@ -22,21 +22,25 @@ void Casa::dibujarParedes() const {
     Materiales::aplicarParedes();
 
     glBegin(GL_QUADS);
+        glNormal3f(0.0f, 0.0f, -1.0f);
         glVertex3f(izquierda, base, frente);
         glVertex3f(derecha, base, frente);
         glVertex3f(derecha, alto, frente);
         glVertex3f(izquierda, alto, frente);
 
+        glNormal3f(0.0f, 0.0f, 1.0f);
         glVertex3f(derecha, base, fondo);
         glVertex3f(izquierda, base, fondo);
         glVertex3f(izquierda, alto, fondo);
         glVertex3f(derecha, alto, fondo);
 
+        glNormal3f(-1.0f, 0.0f, 0.0f);
         glVertex3f(izquierda, base, fondo);
         glVertex3f(izquierda, base, frente);
         glVertex3f(izquierda, alto, frente);
         glVertex3f(izquierda, alto, fondo);
 
+        glNormal3f(1.0f, 0.0f, 0.0f);
         glVertex3f(derecha, base, frente);
         glVertex3f(derecha, base, fondo);
         glVertex3f(derecha, alto, fondo);
@@ -55,21 +59,25 @@ void Casa::dibujarTecho() const {
     Materiales::aplicarTecho();
 
     glBegin(GL_TRIANGLES);
+        glNormal3f(0.0f, 0.0f, -1.0f);
         glVertex3f(izquierda, base, frente);
         glVertex3f(derecha, base, frente);
         glVertex3f(x, cima, frente);
 
+        glNormal3f(0.0f, 0.0f, 1.0f);
         glVertex3f(izquierda, base, fondo);
         glVertex3f(x, cima, fondo);
         glVertex3f(derecha, base, fondo);
     glEnd();
 
     glBegin(GL_QUADS);
+        glNormal3f(-0.58f, 0.81f, 0.0f);
         glVertex3f(izquierda, base, frente);
         glVertex3f(x, cima, frente);
         glVertex3f(x, cima, fondo);
         glVertex3f(izquierda, base, fondo);
 
+        glNormal3f(0.58f, 0.81f, 0.0f);
         glVertex3f(derecha, base, frente);
         glVertex3f(derecha, base, fondo);
         glVertex3f(x, cima, fondo);

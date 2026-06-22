@@ -6,7 +6,8 @@ Proyecto minimo en C++/OpenGL con:
 - Casa con cuatro paredes rojas.
 - Techo con dos triangulos y dos superficies inclinadas.
 - Arbol con tronco cilindrico marron y copa esferica verde.
-- Materiales definidos con componente ambiental, difusa, especular y brillo, sin activar aun el sistema de iluminacion.
+- Materiales definidos con componente ambiental, difusa, especular y brillo.
+- Iluminacion direccional con componente ambiental, difusa y especular.
 
 ## Estructura modular
 
@@ -17,6 +18,7 @@ include/
   Camara.h
   Casa.h
   Escena.h
+  Iluminacion.h
   Materiales.h
   OpenGL.h
   Terreno.h
@@ -27,6 +29,7 @@ src/
   Camara.cpp
   Casa.cpp
   Escena.cpp
+  Iluminacion.cpp
   Materiales.cpp
   Terreno.cpp
 ```
@@ -37,8 +40,17 @@ Cada modulo tiene una responsabilidad:
 - `Escena`: agrupa el terreno, la casa y el arbol.
 - `Terreno`, `Casa`, `Arbol`: dibujan cada objeto.
 - `Materiales`: aplica los materiales con `glMaterialfv`.
+- `Iluminacion`: activa `GL_LIGHTING`, activa `GL_LIGHT0` y configura la luz direccional.
 - `Camara`: configura la vista y la perspectiva.
 - `OpenGL`: centraliza los includes de OpenGL/GLUT.
+
+Para observar cambios en la iluminacion, modifica este arreglo en `src/Iluminacion.cpp`:
+
+```cpp
+GLfloat luzDireccion[] = {-1.0f, -1.0f, -0.5f, 0.0f};
+```
+
+El ultimo valor en `0.0f` indica que la luz es direccional.
 
 ## Compilar con CMake
 
@@ -80,7 +92,7 @@ g++ src/*.cpp -Iinclude -o escena.exe -lfreeglut -lopengl32 -lglu32
 ```powershell
 git status
 git add include src CMakeLists.txt README.md .gitignore
-git commit -m "Aplicar materiales a la escena"
+git commit -m "Agregar iluminacion direccional"
 git push
 ```
 
